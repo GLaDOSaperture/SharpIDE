@@ -63,6 +63,48 @@ public static class SharpIdeClassifier
 
 		return result;
 	}
+	
+	public static async Task<List<SharpIdeClassifiedTextSpan>> GetEditorConfigClassifiedSpansAsync(TextDocument document, ImmutableArray<TextSpan> spans, ILogger? logger, CancellationToken cancellationToken)
+	{
+		var result = new List<SharpIdeClassifiedTextSpan>();
+		if (spans.IsEmpty) return result;
+		
+		var sourceText = await document.GetTextAsync(cancellationToken);
+		var sourceString = sourceText.ToString();
+		
+		IList<ClassifiedSpan> classifiedSpans = [];
+		using System.IO.StringReader stringReader = new System.IO.StringReader(sourceString);
+		{
+			string readLine;
+			var startIndex = 0;
+			while ((readLine = await stringReader.ReadLineAsync()) != null)
+			{
+				var classification = SharpIdeClassification.Text;
+				
+				var firstCharacter = readLine.ElementAt(0);
+				switch (firstCharacter)
+				{
+					case ';':
+					case '#':
+						result.Add(new SharpIdeClassifiedTextSpan(
+								new TextSpan(startIndex, readLine.Length),
+								SharpIdeClassification.Comment,
+								SharpIdeClassificationModifiers.None));
+						break;
+					case '[':
+						break;
+				}
+				
+				startIndex += readLine.Length;
+			}
+		}
+		
+		var abool = true;
+		var anint = 1;
+		var anotherint = 1*2;
+		
+		
+	}
 
 	/// <summary>
 	/// Adds <paramref name="span"/> to <paramref name="result"/> as one <see cref="SharpIdeClassifiedSpan"/> per line it covers, excluding line breaks.

@@ -21,6 +21,7 @@ public partial class RoslynAnalysis
 		await _solutionLoadedTcs.Task;
 		if (fileModel.IsCsharpFile) return await GetCSharpDocumentSyntaxHighlighting(fileModel, cancellationToken);
 		if (fileModel.IsRazorFile) return await GetRazorDocumentSyntaxHighlighting(fileModel, cancellationToken);
+		if (fileModel.IsEditorConfigFile) return await GetEditorConfigDocumentSyntaxHighlighting(fileModel, cancellationToken);
 		return [];
 	}
 
@@ -152,5 +153,14 @@ public partial class RoslynAnalysis
 			if (offset + generatedSpan.Length > mapping.OriginalSpan.Length) return null;
 			return new TextSpan(mapping.OriginalSpan.AbsoluteIndex + offset, generatedSpan.Length);
 		}
+	}
+	
+	private async Task<ImmutableArray<SharpIdeClassifiedSpan>> GetEditorConfigDocumentSyntaxHighlighting(SharpIdeFile fileModel, CancellationToken cancellationToken)
+	{
+		var editorConfigDocument = GetRequiredTextDocumentForSharpIdeFile(fileModel);
+		
+		var text = await editorConfigDocument.GetTextAsync(cancellationToken);
+		var classifiedSpans = await SharpIdeClassifier.GetEditorConfigClassifiedSpansAsync(editorConfigDocument, [new TextSpan(0, text.Length)], _logger, cancellationToken);
+		return SharpIdeClassifier.ToSingleLineSpans(text, classifiedSpans);
 	}
 }
