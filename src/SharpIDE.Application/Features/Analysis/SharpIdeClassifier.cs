@@ -72,17 +72,18 @@ public static class SharpIdeClassifier
 		var sourceText = await document.GetTextAsync(cancellationToken);
 		var sourceString = sourceText.ToString();
 		
-		IList<ClassifiedSpan> classifiedSpans = [];
+		
 		using System.IO.StringReader stringReader = new System.IO.StringReader(sourceString);
 		{
 			string readLine;
 			var startIndex = 0;
 			while ((readLine = await stringReader.ReadLineAsync()) != null)
 			{
-				var classification = SharpIdeClassification.Text;
+				result.Add(ClassifySpansOfIniStyleFile(startIndex, readLine));
+				//var classification = SharpIdeClassification.Text;
 				
-				var firstCharacter = readLine.ElementAt(0);
-				switch (firstCharacter)
+				
+				/*switch (firstCharacter)
 				{
 					case ';':
 					case '#':
@@ -92,8 +93,15 @@ public static class SharpIdeClassifier
 								SharpIdeClassificationModifiers.None));
 						break;
 					case '[':
+						
 						break;
-				}
+					default:
+						if (Char.IsLetterOrDigit(firstCharacter))
+						{
+							break;
+						}
+						break;
+				}*/
 				
 				startIndex += readLine.Length;
 			}
@@ -104,6 +112,26 @@ public static class SharpIdeClassifier
 		var anotherint = 1*2;
 		
 		
+	}
+	
+	public static async SharpIdeClassifiedTextSpan ClassifySpansOfIniStyleFile(int startIndex, string line)
+	{
+		if (line.ElementAt(0) == '#' || line.ElementAt(0) == ';')
+		{
+			return new SharpIdeClassifiedTextSpan(
+					new TextSpan(startIndex, line.Length),
+					SharpIdeClassification.Comment,
+					SharpIdeClassificationModifiers.None);
+		}
+		
+		List<SharpIdeClassifiedTextSpan> classifiedSpans = [];
+		var charArray = line.ToCharArray();
+		var iterationIndex = 0;
+		while (iterationIndex < (line.Length - 1))
+		{
+			
+			iterationIndex++;
+		}
 	}
 
 	/// <summary>
